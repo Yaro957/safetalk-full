@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeTalk - AI Fraud Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            background: '#f5f5f5',
+            primary: '#000080',
+            saffron: '#FF9933',
+            govgreen: '#138808',
+            accent: '#000080',
+            safe: '#138808',
+            fraud: '#dc2626'
+          }
+        }
+      },
+      darkMode: 'class'
+    }
+  </script>
+  <style>
+    html, body {
+      height: 100%;
+      background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+      font-family: 'Inter', 'Arial', sans-serif;
+      scroll-behavior: smooth;
+    }
+    body {
+      background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%) !important;
+      color: #1a1a1a;
+      line-height: 1.6;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(to right, #FF9933 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%);
+      z-index: 9999;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .fade-in { 
+      opacity: 1 !important; 
+      transform: none !important; 
+      transition: none !important; 
+    }
+    .gradient-btn {
+      background: linear-gradient(135deg, #FF9933, #FF6600);
+      color: white;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.875rem;
+      border: none;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .gradient-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .gradient-btn:hover::before {
+      left: 100%;
+    }
+    .gradient-btn:hover {
+      background: linear-gradient(135deg, #FF6600, #CC5200);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+    }
+    .gradient-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .gradient-btn:disabled {
+      background: #cccccc;
+      box-shadow: none;
+      transform: none;
+    }
+    .gradient-progress {
+      background: linear-gradient(90deg, #FF9933, #138808);
+      height: 100%;
+      border-radius: 0.25rem;
+      transition: width 0.3s ease;
+    }
+    .drag-active {
+      border-color: #FF9933;
+      background-color: #fff;
+      box-shadow: 0 0 20px rgba(255, 153, 51, 0.4);
+      transform: scale(1.02);
+      transition: all 0.3s ease;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.3;
+    }
+    input, textarea, select {
+      font-family: 'Inter', Arial, sans-serif;
+      transition: all 0.2s ease;
+    }
+    textarea:hover, input:hover, select:hover {
+      border-color: #FF9933;
+    }
+    .rounded-2xl, .rounded-xl {
+      border-radius: 1rem !important;
+    }
+    .shadow-lg {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+    }
+    *:focus {
+      outline: 2px solid #FF9933 !important;
+      outline-offset: 2px;
+    }
+    #statusBadge {
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.5rem 1.5rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .card-container {
+      animation: slideIn 0.5s ease;
+    }
+    button {
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="text-gray-800 selection:bg-blue-200">
+  <!-- Navbar -->
+  <header class="bg-blue-900 shadow-lg" style="box-shadow: 0 4px 12px rgba(0, 0, 128, 0.2);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 sm:h-24">
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="text-3xl sm:text-4xl">💬🔒</div>
+          <div>
+            <div class="font-bold text-white text-2xl sm:text-3xl tracking-wide" data-i18n="heroTitle" style="text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);">
+              SafeTalk
+            </div>
+            <div class="text-sm sm:text-base text-orange-300 font-medium" data-i18n="heroSubtitle">
+              AI-Powered Fraud Detection System
+            </div>
+            <div class="text-xs text-gray-400 font-normal mt-1">
+              A Student Innovation Project
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="relative group">
+            <button class="text-white hover:text-orange-300 transition-all duration-300 hover:scale-110" title="Help" style="filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10A8 8 0 11.001 9.999 8 8 0 0118 10zM9 7a1 1 0 112 0 1 1 0 01-2 0zm1 3a1 1 0 00-1 1v3a1 1 0 102 0v-3a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            </button>
+            <div class="absolute right-0 mt-3 w-72 bg-white shadow-2xl rounded-xl border border-gray-200 p-5 text-sm text-gray-700 hidden group-hover:block z-50" style="animation: fadeIn 0.3s ease;">
+              <strong class="block mb-2 text-gray-900 text-base">About SafeTalk:</strong>
+              <p class="leading-relaxed">SafeTalk is a student innovation project that uses AI technology to help identify potential fraud attempts and scam patterns in messages and audio recordings. Submit suspicious content for analysis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="min-h-screen flex items-center justify-center px-4 sm:px-6 py-12 sm:py-16">
+    <div class="w-full max-w-3xl card-container">
+      <div class="bg-white shadow-2xl rounded-2xl border-t-4 border-orange-500 p-6 sm:p-8 md:p-10" style="box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);">
+        <!-- Portal Info -->
+        <div class="mb-6 pb-6 border-b-2 border-gray-200">
+          <div class="flex items-start gap-4">
+            <div class="text-4xl">💬🔒</div>
+            <div class="flex-1">
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2" data-i18n="portalTitle">Fraud Detection & Analysis System</h2>
+              <p class="text-sm sm:text-base text-gray-600 leading-relaxed" data-i18n="portalBody">
+                Submit suspicious messages or audio recordings for AI-powered analysis. SafeTalk uses machine learning to help identify potential fraud attempts and scam patterns.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Official Notice -->
+        <div class="mb-6 bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-yellow-500 p-4 rounded-lg shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="text-yellow-600 text-xl mt-0.5">📢</div>
+            <div class="text-xs sm:text-sm text-yellow-900" data-i18n-html="noticeText">
+              <strong class="font-bold">Safety Tip:</strong> Never share OTP, bank details, or personal information 
+              based on suspicious calls or messages. When in doubt, verify independently before taking any action.
+            </div>
+          </div>
+        </div>
+        <!-- Tabs -->
+        <div class="flex gap-3 mb-6">
+          <button id="tabText" data-i18n="tabText" class="flex-1 px-4 py-3 rounded-xl border-2 text-sm sm:text-base font-semibold bg-orange-500 border-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105">📝 Text Input</button>
+          <button id="tabAudio" data-i18n="tabAudio" class="flex-1 px-4 py-3 rounded-xl border-2 text-sm sm:text-base font-medium bg-white text-gray-700 border-gray-300 hover:bg-gray-100 hover:border-orange-300 transition-all duration-300 hover:scale-105">🎙 Audio Upload</button>
+        </div>
+
+        <!-- Text Mode -->
+        <section id="textMode" class="space-y-4">
+          <textarea id="textInput" rows="6" class="w-full resize-y rounded-xl border-2 border-gray-300 shadow-sm p-4 sm:p-5 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 bg-gray-50 placeholder-gray-500 text-sm sm:text-base transition-all duration-300" data-i18n-placeholder="textPlaceholder" placeholder="Enter suspicious message, SMS, email, or WhatsApp content for AI analysis..." style="min-height: 140px;"></textarea>
+          <div class="flex items-center gap-3">
+            <button id="btnDetectText" data-i18n="btnTextSubmit" class="gradient-btn text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-md hover:shadow-lg active:scale-[.98] transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base">
+              SUBMIT FOR ANALYSIS
+            </button>
+            <div id="textLoading" class="hidden flex items-center gap-2 text-sm text-gray-700 font-medium">
+              <svg class="animate-spin h-4 w-4 text-orange-500" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+              <span data-i18n="loadingText">Processing submission...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Audio Mode -->
+        <section id="audioMode" class="space-y-4 hidden">
+          <div id="dropZone" class="border-2 border-dashed border-gray-400 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-8 text-center text-gray-700 hover:bg-white hover:border-orange-500 hover:shadow-lg transition-all duration-300 cursor-pointer">
+            <div class="text-3xl sm:text-4xl mb-3">🎤</div>
+            <p class="font-bold text-gray-800 text-base sm:text-lg mb-1" data-i18n="dropTitle">Upload Audio Evidence</p>
+            <p class="text-sm text-gray-600 mt-1" data-i18n="dropSubtitle">Supported formats: WAV, MP3, M4A (Max 10MB)</p>
+            <input type="file" id="audioFile" accept=".wav,.mp3,.m4a,.ogg" class="hidden" />
+          </div>
+          <div id="audioPreview" class="hidden text-sm text-gray-700 bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div class="flex items-center justify-between mb-2">
+              <span id="audioName" class="truncate font-medium"></span>
+              <span id="audioDuration" class="ml-2 text-orange-600 font-semibold"></span>
+            </div>
+            <audio id="audioPlayer" controls class="mt-2 w-full rounded-lg shadow-sm"></audio>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="btnAnalyzeAudio" data-i18n="btnAudioSubmit" class="gradient-btn text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-md hover:shadow-lg active:scale-[.98] transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base">
+              SUBMIT AUDIO FOR VERIFICATION
+            </button>
+            <div id="audioLoading" class="hidden flex items-center gap-2 text-sm text-gray-700 font-medium">
+              <svg class="animate-spin h-5 w-5 text-orange-500" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+              <span data-i18n="loadingText">Processing submission...</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="mt-6 sm:mt-8 hidden">
+        <div class="fade-in bg-white rounded-2xl border-l-4 border-orange-500 shadow-2xl p-6 sm:p-8" id="resultCard" style="animation: slideIn 0.5s ease;">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div id="statusBadge" class="inline-block text-xs sm:text-sm font-bold"></div>
+            <div id="langChip" class="hidden text-xs sm:text-sm bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 px-3 py-1.5 rounded-full border border-gray-300 font-semibold"></div>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-sm sm:text-base mb-3">
+              <span class="font-bold text-gray-800" data-i18n="resultsConfidence">Confidence</span>
+              <span id="confidenceLabel" class="text-gray-600 font-semibold">Confidence: 0%</span>
+            </div>
+            <div class="h-3 w-full bg-gray-200 border border-gray-300 rounded-full overflow-hidden shadow-inner">
+              <div id="confidenceBar" class="w-0 gradient-progress transition-all duration-500 ease-out"></div>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div class="text-sm sm:text-base font-bold text-gray-800 mb-3" data-i18n="keywordsTitle">Suspicious Keywords Identified</div>
+            <div id="keywords" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-sm sm:text-base font-bold text-gray-800" data-i18n="contentTitle">Content Analysis</div>
+              <button id="copyBtn" data-i18n="copyButton" class="text-xs sm:text-sm text-orange-600 hover:text-orange-700 font-bold hover:underline transition-all duration-200">Copy Text</button>
+            </div>
+            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 max-h-48 overflow-auto text-xs sm:text-sm text-gray-800 border-2 border-gray-300 font-mono shadow-inner" id="transcriptionBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div id="history" class="mt-6 hidden">
+        <div class="text-xs sm:text-sm text-gray-600 font-bold uppercase tracking-wider mb-3" data-i18n="historyTitle">RECENT SUBMISSIONS</div>
+        <div id="historyChips" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-blue-900 text-white py-8 sm:py-10 mt-16" style="box-shadow: 0 -4px 12px rgba(0, 0, 128, 0.15);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 text-sm">
+        <div>
+          <h3 class="font-bold mb-3 text-orange-300 text-base sm:text-lg" data-i18n="footerLinksTitle">Important Links</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li><a href="#" class="hover:text-orange-300 transition-all duration-300 hover:pl-2 inline-block">• What is Phishing? - Cybersecurity Guide</a></li>
+            <li><a href="#" class="hover:text-orange-300 transition-all duration-300 hover:pl-2 inline-block">• How to Identify Scam Calls - Tech Article</a></li>
+            <li><a href="#" class="hover:text-orange-300 transition-all duration-300 hover:pl-2 inline-block">• Online Safety Tips - Digital Security Blog</a></li>
+            <li><a href="#" class="hover:text-orange-300 transition-all duration-300 hover:pl-2 inline-block">• Understanding AI in Fraud Detection</a></li>
+            <li><a href="https://cybercrime.gov.in" target="_blank" class="hover:text-orange-300 transition-all duration-300 hover:pl-2 inline-block">• Report Cybercrime: cybercrime.gov.in</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold mb-3 text-orange-300 text-base sm:text-lg" data-i18n="footerDisclaimerTitle">Disclaimer</h3>
+          <p class="text-gray-300 text-xs sm:text-sm leading-relaxed" data-i18n="footerDisclaimerBody">
+            This is an academic group project created for educational purposes. The AI analysis is experimental and should not be considered as professional security advice. Always verify suspicious activities with proper authorities and cybersecurity experts.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-bold mb-3 text-orange-300 text-base sm:text-lg" data-i18n="footerContactTitle">Contact</h3>
+          <p class="text-gray-300 text-xs sm:text-sm leading-relaxed" data-i18n="footerContactBody">
+            SafeTalk Project<br>
+            Team Elite Club<br>
+            Contact: +91-7666201776<br>
+            Email:omjumde204@gmail.com<br>
+            Support: +91-7666201776
+          </p>
+        </div>
+      </div>
+      <div class="mt-8 pt-5 border-t border-blue-700 text-center text-xs sm:text-sm text-gray-400" data-i18n="footerNote">
+        © 2025 SafeTalk Project. An Academic Initiative. | Version 1.0 | Last Updated: November 2025
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --------- Utilities ---------
+    const apiBase = (() => {
+      // Map static dev server (e.g., 127.0.0.1:5500) to Flask backend at 127.0.0.1:5000
+      const { protocol, host } = location;
+      if (protocol === 'file:') return 'http://127.0.0.1:5000';
+      if (host === '127.0.0.1:5500' || host === 'localhost:5500') return 'http://127.0.0.1:5000';
+      return '';
+    })();
+
+    async function readJsonSafe(res) {
+      const contentType = res.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const text = await res.text();
+      const data = isJson && text ? JSON.parse(text) : null;
+      if (!res.ok) {
+        const message = (data && (data.error || data.message)) || text || `HTTP ${res.status}`;
+        throw new Error(message);
+      }
+      if (!data) {
+        throw new Error('Empty response from server');
+      }
+      return data;
+    }
+
+    function formatPercent(value) {
+      const pct = Math.round((value || 0) * 100);
+      return `${pct}%`;
+    }
+
+    function saveHistory(entry) {
+      const key = 'fd_history_v1';
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      arr.unshift({ t: Date.now(), ...entry });
+      const trimmed = arr.slice(0, 5);
+      localStorage.setItem(key, JSON.stringify(trimmed));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const key = 'fd_history_v1';
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      const container = document.getElementById('historyChips');
+      const wrap = document.getElementById('history');
+      container.innerHTML = '';
+      if (!arr.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      arr.forEach(item => {
+        const label = item.label === 'fraud' ? '⚠️ Fraud' : '✓ Safe';
+        const bg = item.label === 'fraud'
+          ? 'bg-red-100 text-red-700 border border-red-300 font-semibold'
+          : 'bg-green-100 text-green-700 border border-green-300 font-semibold';
+        const chip = document.createElement('span');
+        chip.className = `text-xs ${bg} rounded-full px-3 py-1`;
+        chip.textContent = `${label} • ${formatPercent(item.confidence)}`;
+        container.appendChild(chip);
+      });
+    }
+
+    function showResult(data) {
+      // Expected response shape:
+      // { label: "fraud"|"safe", confidence: 0.92, transcription: "...", keywords: ["..."] }
+      const resultsWrap = document.getElementById('results');
+      const card = document.getElementById('resultCard');
+      const badge = document.getElementById('statusBadge');
+      const confidenceBar = document.getElementById('confidenceBar');
+      const confidenceLabel = document.getElementById('confidenceLabel');
+      const keywords = document.getElementById('keywords');
+      const transcript = document.getElementById('transcriptionBox');
+
+      const isFraud = String(data.label).toLowerCase() === 'fraud';
+      badge.className = isFraud
+        ? 'inline-block text-xs bg-red-600 text-white font-bold px-6 py-2 shadow-md border-2 border-red-700'
+        : 'inline-block text-xs bg-green-600 text-white font-bold px-6 py-2 shadow-md border-2 border-green-700';
+      badge.textContent = isFraud ? '⚠️ POTENTIAL FRAUD DETECTED' : '✓ NO THREAT DETECTED';
+
+      const pct = Math.max(0, Math.min(100, Math.round((data.confidence || 0) * 100)));
+      confidenceBar.style.width = pct + '%';
+      confidenceLabel.textContent = `Confidence: ${pct}%`;
+
+      keywords.innerHTML = '';
+      (data.keywords || []).forEach(k => {
+        const pill = document.createElement('span');
+        pill.className = 'bg-orange-100 text-orange-800 border border-orange-300 rounded-full px-3 py-1 text-sm font-semibold';
+        pill.textContent = k;
+        keywords.appendChild(pill);
+      });
+
+      transcript.textContent = data.transcription || '';
+
+      resultsWrap.classList.remove('hidden');
+      // trigger fade-in
+      requestAnimationFrame(() => card.classList.add('show'));
+
+      saveHistory({ label: data.label, confidence: data.confidence || 0 });
+    }
+
+    function setLoading(which, loading) {
+      if (which === 'text') {
+        document.getElementById('btnDetectText').disabled = loading;
+        document.getElementById('textLoading').classList.toggle('hidden', !loading);
+      } else {
+        document.getElementById('btnAnalyzeAudio').disabled = loading;
+        document.getElementById('audioLoading').classList.toggle('hidden', !loading);
+      }
+    }
+
+    // --------- Init ---------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHistory();
+
+      // Tabs
+      const tabText = document.getElementById('tabText');
+      const tabAudio = document.getElementById('tabAudio');
+      const textMode = document.getElementById('textMode');
+      const audioMode = document.getElementById('audioMode');
+      function selectTab(name) {
+        const isText = name === 'text';
+        tabText.className = `flex-1 px-4 py-2 rounded-lg border text-sm font-medium ${isText ? 'bg-orange-500 border-orange-600 text-white font-semibold shadow-md' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50 font-medium'}`;
+        tabAudio.className = `flex-1 px-4 py-2 rounded-lg border text-sm font-medium ${!isText ? 'bg-orange-500 border-orange-600 text-white font-semibold shadow-md' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50 font-medium'}`;
+        textMode.classList.toggle('hidden', !isText);
+        audioMode.classList.toggle('hidden', isText);
+        try { localStorage.setItem('fd_tab', name); } catch {}
+      }
+      tabText.addEventListener('click', () => selectTab('text'));
+      tabAudio.addEventListener('click', () => selectTab('audio'));
+
+      // Restore last selected tab
+      try {
+        const savedTab = localStorage.getItem('fd_tab');
+        if (savedTab === 'audio') selectTab('audio');
+      } catch {}
+
+      // Text submit
+      const btnDetectText = document.getElementById('btnDetectText');
+      const textInput = document.getElementById('textInput');
+      btnDetectText.addEventListener('click', async () => {
+        const text = textInput.value.trim();
+        if (!text) {
+          alert('Please enter some text to analyze.');
+          return;
+        }
+        setLoading('text', true);
+        try {
+          const res = await fetch(`${apiBase}/predict_async`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+          });
+          const { task_id } = await readJsonSafe(res);
+
+          // Poll for status with gradual backoff
+          const logsBox = document.getElementById('transcriptionBox');
+          let delay = 800;
+          while (true) {
+            await new Promise(r => setTimeout(r, delay));
+            const stRes = await fetch(`${apiBase}/status?task_id=${encodeURIComponent(task_id)}`);
+            const st = await readJsonSafe(stRes);
+            if (Array.isArray(st.logs)) {
+              logsBox.textContent = st.logs.join('\\n');
+            }
+            if (st.done) {
+              if (st.error) throw new Error(st.error);
+              showResult(st.result);
+              break;
+            }
+            delay = Math.min(delay + 400, 4000);
+          }
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          setLoading('text', false);
+        }
+      });
+
+      // Copy text
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        const text = document.getElementById('transcriptionBox').textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {}
+      });
+
+      // Drag & drop
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('audioFile');
+      const audioPreview = document.getElementById('audioPreview');
+      const audioPlayer = document.getElementById('audioPlayer');
+      const audioName = document.getElementById('audioName');
+      const audioDuration = document.getElementById('audioDuration');
+
+      function setFile(file) {
+        if (!file) return;
+        fileInput.files = new DataTransfer().files; // clear old
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        audioName.textContent = file.name;
+        const url = URL.createObjectURL(file);
+        audioPlayer.src = url;
+        audioPlayer.onloadedmetadata = () => {
+          const d = Math.round(audioPlayer.duration || 0);
+          audioDuration.textContent = d ? `${d}s` : '';
+        };
+        audioPreview.classList.remove('hidden');
+      }
+
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', e => setFile(e.target.files[0]));
+
+      ;['dragenter', 'dragover'].forEach(evt =>
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault(); e.stopPropagation();
+          dropZone.classList.add('drag-active');
+        })
+      );
+      ;['dragleave', 'drop'].forEach(evt =>
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault(); e.stopPropagation();
+          dropZone.classList.remove('drag-active');
+        })
+      );
+      dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        setFile(file);
+      });
+
+      // Analyze Audio
+      document.getElementById('btnAnalyzeAudio').addEventListener('click', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) { alert('Please select an audio file.'); return; }
+        setLoading('audio', true);
+        try {
+          const form = new FormData();
+          form.append('audio_file', file);
+          const res = await fetch(`${apiBase}/predict_async`, {
+            method: 'POST',
+            body: form
+          });
+          const { task_id } = await readJsonSafe(res);
+
+          // Poll with longer wait; show logs as they arrive
+          const logsBox = document.getElementById('transcriptionBox');
+          let delay = 800;
+          while (true) {
+            await new Promise(r => setTimeout(r, delay));
+            const stRes = await fetch(`${apiBase}/status?task_id=${encodeURIComponent(task_id)}`);
+            const st = await readJsonSafe(stRes);
+            if (Array.isArray(st.logs)) {
+              logsBox.textContent = st.logs.join('\\n');
+            }
+            if (st.done) {
+              if (st.error) throw new Error(st.error);
+              showResult(st.result);
+              break;
+            }
+            delay = Math.min(delay + 400, 6000);
+          }
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          setLoading('audio', false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

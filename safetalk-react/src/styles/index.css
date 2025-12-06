@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    height: 100%;
+    background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+    font-family: 'Inter', 'ui-sans-serif', 'system-ui';
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: #1a1a1a;
+    line-height: 1.6;
+  }
+
+  * {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
+  }
+}
+
+@layer components {
+  .gradient-btn {
+    background: linear-gradient(135deg, #FF9933, #FF6600);
+    @apply text-white font-semibold;
+    @apply px-6 py-3 rounded-xl shadow-md hover:shadow-lg;
+    @apply transition-all duration-300 hover:scale-105 active:scale-100;
+    @apply disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100;
+  }
+  
+  .gradient-btn:hover {
+    background: linear-gradient(135deg, #FF6600, #CC5200);
+  }
+
+  .gradient-progress {
+    @apply bg-gradient-to-r from-saffron to-govgreen;
+    @apply h-full rounded-full transition-all duration-500;
+  }
+
+  .card-container {
+    @apply bg-white rounded-2xl shadow-lg border border-gray-200;
+    @apply p-6 sm:p-8 transition-all duration-300;
+  }
+
+  .drag-active {
+    @apply border-saffron bg-orange-50;
+    @apply shadow-lg scale-105 transition-all duration-300;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-in-out;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Route Transition Animations */
+.route-transition {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.route-transition-fadeIn {
+  animation: routeFadeIn 0.4s ease-in-out forwards;
+}
+
+.route-transition-fadeOut {
+  animation: routeFadeOut 0.3s ease-in-out forwards;
+}
+
+@keyframes routeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes routeFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
